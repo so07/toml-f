@@ -50,7 +50,7 @@ module tomlf_de_lexer
       character(3, tfc) :: squote3 = repeat(tfc_"'", 3)
       character(1, tfc) :: dquote = tfc_""""
       character(3, tfc) :: dquote3 = repeat(tfc_"""", 3)
-      character(1, tfc) :: backslash = tfc_"\"
+      character(1, tfc) :: backslash = achar(92, kind=tfc)
       character(1, tfc) :: dot = tfc_"."
       character(1, tfc) :: comma = tfc_","
       character(1, tfc) :: equal = tfc_"="
@@ -434,7 +434,7 @@ subroutine next_dstring(lexer, token)
    type(toml_token), intent(inout) :: token
 
    character(1, tfc) :: ch
-   character(*, tfc), parameter :: hexnum = "0123456789ABCDEF", valid_escape = "btnfr\"""
+   character(*, tfc), parameter :: hexnum = "0123456789ABCDEF", valid_escape = "btnfr"//achar(92, kind=tfc)//""""
    integer :: prev, pos, expect, it, hex
    logical :: escape, valid, space
 
@@ -1167,7 +1167,7 @@ subroutine extract_string(lexer, token, string)
          if (escape) then
             escape = .false.
             select case(ch)
-            case("""", "\");  string = string // ch
+            case("""", char_kind%backslash);  string = string // ch
             case("b"); string = string // TOML_BACKSPACE
             case("t"); string = string // TOML_TABULATOR
             case("n"); string = string // TOML_NEWLINE
@@ -1192,7 +1192,7 @@ subroutine extract_string(lexer, token, string)
          if (escape) then
             escape = .false.
             select case(ch)
-            case("""", "\");  string = string // ch
+            case("""", char_kind%backslash);  string = string // ch
             case("b"); string = string // TOML_BACKSPACE
             case("t"); string = string // TOML_TABULATOR
             case("n"); string = string // TOML_NEWLINE
